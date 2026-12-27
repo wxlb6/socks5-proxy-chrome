@@ -1,0 +1,4 @@
+{
+  "extensionName": { "message": "SOCKS5 代理管理器" },
+  "extensionDescription": { "message": "管理多个 SOCKS5 节点，按域名或订阅规则自动切换。" }
+}

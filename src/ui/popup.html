@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="proxyTitle">SOCKS5 代理</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="popup">
+  <main>
+    <div class="popup-toolbar">
+      <button id="options" type="button" aria-label="设置" title="设置" data-i18n-label="settings" data-i18n-title="settings">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.4 13a8 8 0 0 0 0-2l2.1-1.6-2-3.4-2.4 1a8 8 0 0 0-1.8-1L15 3H9l-.4 3a8 8 0 0 0-1.8 1l-2.4-1-2 3.4L4.6 11a8 8 0 0 0 0 2l-2.2 1.6 2 3.4 2.4-1a8 8 0 0 0 1.8 1l.4 3h6l.4-3a8 8 0 0 0 1.8-1l2.4 1 2-3.4L19.4 13ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/>
+        </svg>
+      </button>
+    </div>
+    <fieldset class="popup-panel">
+      <legend id="profiles-title" data-i18n="profiles">情景模式</legend>
+      <ul id="modes" class="entries"></ul>
+    </fieldset>
+    <fieldset class="popup-panel">
+      <legend id="route-title" data-i18n="proxy">代理</legend>
+      <p id="route" role="status" data-i18n="loading">正在读取…</p>
+      <p id="proxy-issue" class="error" role="status" hidden></p>
+      <details id="quick" hidden>
+        <summary data-i18n="addSiteRule">添加站点规则</summary>
+        <form id="quickForm" class="controls">
+          <label><span data-i18n="domain">域名</span><input id="quickDomain" required spellcheck="false" placeholder="example.com 或 *.example.com" data-i18n-placeholder="domainExample" aria-describedby="quickDomainHint"></label>
+          <p id="quickDomainHint" class="muted" data-i18n="quickDomainHint">*. 开头匹配该域名及其子域</p>
+          <label><span data-i18n="route">线路</span><select id="target"></select></label>
+          <button class="primary" type="submit" data-i18n="addRuleTop">添加到手动规则顶部</button>
+        </form>
+      </details>
+    </fieldset>
+    <p id="notice" class="status" role="status"></p>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="settingsPageTitle">SOCKS5 代理设置</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="settings-page">
+  <main>
+    <header>
+      <div><h1 data-i18n="settingsTitle">代理设置</h1><p id="effective" class="muted" role="status" data-i18n="loadingSettings">正在读取配置…</p></div>
+      <div class="row"><button id="reload" type="button" data-i18n="reload">重新加载配置</button><button id="save" class="primary" type="submit" form="ruleForm" disabled data-i18n="apply">应用更改</button></div>
+    </header>
+    <p id="notice" class="status" role="status"></p>
+    <section>
+      <label class="settings-language">
+        <span data-i18n="language">界面语言</span>
+        <select id="uiLanguage">
+          <option value="auto" data-i18n="followChrome">跟随 Chrome</option>
+          <option value="zh-CN" lang="zh-CN">简体中文</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </label>
+    </section>
+    <section id="migration" hidden>
+      <h2 data-i18n="migration">旧版迁移</h2>
+      <ul id="migrationIssues"></ul>
+    </section>
+    <section aria-labelledby="presets-title">
+      <h2 id="presets-title" data-i18n="presets">预置情景</h2>
+      <ul id="presets" class="entries" aria-label="预置情景与图标颜色" data-i18n-label="presetColors"></ul>
+    </section>
+    <section>
+      <h2 data-i18n="proxyNodes">SOCKS5 节点</h2>
+      <ul id="nodes" class="node-list" aria-label="已保存的 SOCKS5 节点" data-i18n-label="savedNodes"></ul>
+      <form id="nodeForm" class="controls node-form" aria-labelledby="nodeFormTitle">
+        <h3 id="nodeFormTitle" data-i18n="newNode">新增代理节点</h3>
+        <div class="grid node-fields">
+          <label><span data-i18n="nodeName">名称</span><input id="nodeName" required maxlength="80" placeholder="本地代理" data-i18n-placeholder="localNode"></label>
+          <label><span data-i18n="nodeAddress">地址</span><input id="nodeHost" required placeholder="127.0.0.1"></label>
+          <label><span data-i18n="nodePort">端口</span><input id="nodePort" required type="number" inputmode="numeric" min="1" max="65535" value="1080"></label>
+          <label><span data-i18n="iconColor">图标颜色</span><input id="nodeColor" type="color" value="#168764"></label>
+        </div>
+        <div class="row"><button id="nodeSubmit" class="primary" type="submit" data-i18n="addNode">添加节点</button><button id="nodeCancel" type="button" hidden data-i18n="cancelEdit">取消编辑</button></div>
+      </form>
+    </section>
+    <section>
+      <h2 data-i18n="bypassList">代理绕过列表</h2>
+      <p id="bypassHint" class="muted" data-i18n="bypassHint">固定代理和自动切换都会优先直连这里的地址。每行一项，支持 example.com、*.example.com、192.168.0.0/16、fc00::/7 和 &lt;local&gt;（无点号的主机名）。</p>
+      <div class="controls">
+        <label><span data-i18n="bypassAddresses">绕过地址</span><textarea id="bypassList" rows="7" spellcheck="false" aria-describedby="bypassHint bypassNote"></textarea></label>
+        <p id="bypassNote" class="muted" data-i18n="bypassNote">网段按网址中的 IP 匹配。Chrome 自带的 localhost 等本地绕过规则仍然生效。</p>
+        <div class="row"><button id="resetBypass" type="button" data-i18n="restoreBypass">恢复默认列表</button></div>
+      </div>
+    </section>
+    <section>
+      <h2 data-i18n="autoSwitch">自动切换</h2>
+      <p class="muted" data-i18n="ruleOrderHint">手动规则按从上到下的顺序选用首条命中，再查订阅。订阅例外使用默认动作。</p>
+      <p id="rulePatternHint" class="muted" data-i18n="rulePatternHint">abc.com 仅匹配填写的域名，*.abc.com 匹配该域名及其子域。</p>
+      <form id="ruleForm" class="controls" novalidate>
+        <div id="ruleHeadings" class="rule-row rule-headings" aria-hidden="true" hidden>
+          <span data-i18n="domain">域名</span><span data-i18n="route">线路</span><span data-i18n="enabled">启用</span><span data-i18n="ruleOrder">规则顺序</span>
+        </div>
+        <ol id="rules" class="entries" aria-label="手动规则" data-i18n-label="manualRules"></ol>
+        <div class="row">
+          <button id="addRule" type="button" data-i18n="addRule">添加规则</button>
+          <div id="rulePager" class="row" hidden>
+            <button id="prev" type="button" data-i18n="previous">上一页</button><span id="page"></span><button id="next" type="button" data-i18n="next">下一页</button>
+          </div>
+        </div>
+        <label><span data-i18n="defaultAction">默认动作</span><select id="defaultTarget"></select></label>
+      </form>
+    </section>
+    <section>
+      <h2 data-i18n="autoProxy">AutoProxy 订阅</h2>
+      <div class="controls">
+        <div class="row feed-controls-row">
+          <label><span data-i18n="httpsAddress">HTTPS 地址</span><input id="feedUrl" type="url" placeholder="https://example.com/rules.txt"></label>
+          <button id="recommendedFeed" type="button" data-i18n="recommended">填入推荐订阅地址</button>
+        </div>
+        <label><span data-i18n="feedTarget">命中后使用</span><select id="feedTarget"></select></label>
+        <label class="inline"><input id="automatic" type="checkbox"><span data-i18n="automatic">每 24 小时更新一次</span></label>
+        <div class="row"><button id="refresh" type="button" data-i18n="refresh">保存并刷新订阅</button><button id="clear" type="button" data-i18n="clearCache">清空缓存规则</button></div>
+        <p id="feedStatus" class="muted status"></p>
+        <details id="feedViewer">
+          <summary data-i18n="viewCache">查看缓存规则</summary>
+          <div class="controls">
+            <div class="row feed-controls-row">
+              <label><span data-i18n="searchDomain">搜索域名</span><input id="feedSearch" type="search" placeholder="输入域名或关键词" data-i18n-placeholder="searchExample" spellcheck="false" autocomplete="off"></label>
+              <label class="inline"><input id="feedExceptionsOnly" type="checkbox"><span data-i18n="exceptionsOnly">仅显示例外</span></label>
+            </div>
+            <p id="feedResults" class="muted" role="status"></p>
+            <ul id="feedRules" class="entries feed-rules" aria-label="缓存的订阅规则" data-i18n-label="cachedRules" hidden></ul>
+            <div id="feedPager" class="row" hidden>
+              <button id="feedPrev" type="button" data-i18n="previous">上一页</button><span id="feedPage"></span><button id="feedNext" type="button" data-i18n="next">下一页</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section>
+      <h2 data-i18n="previewAndTest">规则预览与连通测试</h2>
+      <form id="previewForm" class="controls">
+        <label><span data-i18n="autoPreview">自动切换规则预览</span><input id="previewInput" required placeholder="www.example.com"></label>
+        <div class="row"><button type="submit" data-i18n="preview">预览规则</button></div>
+        <p id="previewResult" class="muted status" role="status"></p>
+      </form>
+      <form id="testForm" class="controls">
+        <label><span data-i18n="testUrl">连通测试地址</span><input id="testUrl" type="url" required placeholder="https://example.com"></label>
+        <div class="row"><button type="submit" data-i18n="headRequest">发送 HEAD 请求</button></div>
+        <p id="testResult" class="muted status" role="status"></p>
+      </form>
+    </section>
+    <section>
+      <h2 data-i18n="backup">配置备份</h2>
+      <div class="row controls">
+        <button id="export" type="button" data-i18n="export">导出已保存配置</button>
+        <button id="import" type="button" data-i18n="import">导入 JSON</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

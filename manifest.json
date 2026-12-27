@@ -1,0 +1,36 @@
+{
+    "manifest_version": 3,
+    "name": "__MSG_extensionName__",
+    "default_locale": "en",
+    "version": "2.0.0",
+    "description": "__MSG_extensionDescription__",
+    "permissions": [
+        "proxy",
+        "storage",
+        "alarms",
+        "activeTab"
+    ],
+    "background": {
+        "service_worker": "src/background.js",
+        "type": "module"
+    },
+    "action": {
+        "default_popup": "src/ui/popup.html",
+        "default_icon": {
+            "32": "assets/icons/icon-off.png"
+        }
+    },
+    "icons": {
+        "16": "assets/icons/icon-off.png",
+        "48": "assets/icons/icon-off.png",
+        "128": "assets/icons/icon128.png"
+    },
+    "minimum_chrome_version": "120",
+    "optional_host_permissions": [
+        "https://*/*"
+    ],
+    "options_ui": {
+        "page": "src/ui/options.html",
+        "open_in_tab": true
+    }
+}

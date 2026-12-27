@@ -1,0 +1,4 @@
+{
+  "extensionName": { "message": "SOCKS5 Proxy Manager" },
+  "extensionDescription": { "message": "Manage SOCKS5 servers and route traffic by domain or subscription rules." }
+}
