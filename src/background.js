@@ -2,10 +2,12 @@ import { errorMessage, LANGUAGE_KEY, localizedError, messageRef, t, useLanguage 
 import { errorColor, modeColor, targetName } from './shared/appearance.mjs';
 import {
   chromeConfig, DEFAULT_BYPASS_LIST, httpsUrl, MAX_FEED_BYTES, migrateConfig, originPattern,
-  parseDomainPattern, parseSubscription, preview, validateConfig,
+  normalizeHost, parseDomainPattern, parseSubscription, preview, validateConfig,
 } from './shared/proxy-core.mjs';
 
 const STATE = 'proxyManager';
+const LOCAL_LEGACY_DOMAINS = ['bypassDomains', 'forceProxyDomains', 'autoproxyData'];
+const SYNC_LEGACY_DOMAINS = ['syncBypassDomains', 'syncForceProxyDomains'];
 const ALARM = 'refreshSubscription';
 const SCOPE = 'regular';
 const ACTION_ICON_SIZES = [16, 20, 24, 32, 48];
@@ -76,7 +78,7 @@ async function initialize() {
     await write(next);
     return next;
   }
-  const sync = await chrome.storage.sync.get(['syncAutoProxyUrl', 'syncBypassDomains', 'syncForceProxyDomains']);
+  const sync = await chrome.storage.sync.get(['syncAutoProxyUrl', ...SYNC_LEGACY_DOMAINS]);
   const { config, hasLegacy, issues = [] } = migrateConfig(local, sync);
   const state = { config, revision: 0, issues, subscriptionError: '', sourceGeneration: 0 };
   if (hasLegacy && (Object.hasOwn(local, 'proxyEnabled') || (await readProxy()).levelOfControl === OWN)) {
@@ -94,6 +96,41 @@ async function initialize() {
   }
   await write(state);
   return state;
+}
+
+function legacyDomainChanges(stored, keys) {
+  const changes = {};
+  for (const key of keys) {
+    const values = stored[key];
+    if (!Array.isArray(values)) continue;
+    const valid = values.filter(value => {
+      try {
+        normalizeHost(value);
+        return true;
+      } catch {
+        return false;
+      }
+    });
+    if (valid.length !== values.length) changes[key] = valid;
+  }
+  return changes;
+}
+
+async function cleanLegacyDomains(state) {
+  const issues = state.issues.filter(issue => issue?.key !== 'legacySkippedDomain');
+  if (issues.length === state.issues.length) return issues;
+
+  const [local, sync] = await Promise.all([
+    chrome.storage.local.get(LOCAL_LEGACY_DOMAINS),
+    chrome.storage.sync.get(SYNC_LEGACY_DOMAINS),
+  ]);
+  const synced = legacyDomainChanges(sync, SYNC_LEGACY_DOMAINS);
+  if (Object.keys(synced).length) await chrome.storage.sync.set(synced);
+  await chrome.storage.local.set({
+    ...legacyDomainChanges(local, LOCAL_LEGACY_DOMAINS),
+    [STATE]: { ...state, issues },
+  });
+  return issues;
 }
 
 async function recover(state) {
@@ -307,6 +344,7 @@ async function handle(message) {
   return serialize(async () => {
     const state = await initialize();
     if (message.type === 'get') return status(state);
+    if (message.type === 'cleanLegacyDomains') return cleanLegacyDomains(state);
     let candidate = structuredClone(state.config);
     let subscriptionError = state.subscriptionError;
     if (message.type === 'switch') {

@@ -232,6 +232,12 @@ function load(value) {
   renderSettings();
 }
 
+function renderMigration() {
+  $('migration').hidden = !state.issues.length;
+  $('migrationIssues').replaceChildren(...state.issues.map(issue => element('li', formatMessage(issue))));
+  $('cleanLegacyDomains').hidden = !state.issues.some(issue => issue?.key === 'legacySkippedDomain');
+}
+
 function renderSettings() {
   $('effective').textContent = proxyStatus(state) + (state.proxyProblem ? ' · ' + state.proxyProblem.name : '');
   renderNodeFormTitle();
@@ -242,8 +248,7 @@ function renderSettings() {
     : feedDateTime.format(refreshDate);
   $('feedStatus').textContent = t('feedStatus', rules.length, ignored, refreshed)
     + (state.subscriptionError ? '\n' + t('feedFailed', formatMessage(state.subscriptionError)) : '');
-  $('migration').hidden = !state.issues.length;
-  $('migrationIssues').replaceChildren(...state.issues.map(issue => element('li', formatMessage(issue))));
+  renderMigration();
   renderPresets();
   renderNodes();
   renderRules();
@@ -329,6 +334,14 @@ $('ruleForm').addEventListener('submit', event => {
 
 $('reload').addEventListener('click', () => {
   if (!dirty || confirm(t('confirmReload'))) perform(() => send('get'), t('reloaded'));
+});
+
+$('cleanLegacyDomains').addEventListener('click', () => {
+  if (busy || !confirm(t('confirmCleanLegacyDomains'))) return;
+  perform(async () => {
+    state.issues = await send('cleanLegacyDomains');
+    renderMigration();
+  }, t('legacyDomainsCleaned'));
 });
 
 $('nodeCancel').addEventListener('click', resetNode);
